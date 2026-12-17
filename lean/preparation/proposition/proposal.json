@@ -1,0 +1,99 @@
+{
+  "clauses": [
+    {
+      "excerpt": "A listing of an $n$-element poset $P$ is a bijection $\\omega$ from the positions $1,\\ldots,n$ to its elements.",
+      "id": "finite-poset-and-listing",
+      "lean_fragment": "  ∀ (n : ℕ) (r : Fin n → Fin n → Prop) [IsPartialOrder (Fin n) r],",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A listing of an $n$-element poset $P$ is a bijection $\\omega$ from the positions $1,\\ldots,n$ to its elements. Let $B=\\{1,\\ldots,n-1\\}$ be the set of internal border positions. A subset $T\\subseteq B$ cuts the listing into consecutive blocks. Call $T$ compatible if each block, in its listed order, is a linear extension of the subposet induced by its entries. Equivalently, whenever positions $i<j$ lie in the same block, $\\omega_j\\not\\le_P\\omega_i$.",
+      "id": "compatible-border-sets",
+      "lean_fragment": "private abbrev MitrovicFiveOneCuts (n : ℕ) := Finset (Fin (n - 1))\n\nprivate def mitrovicFiveOneSameBlock {n : ℕ}\n    (T : MitrovicFiveOneCuts n) (i j : Fin n) : Prop :=\n  ∀ c ∈ T, (i.val ≤ c.val ↔ j.val ≤ c.val)\n\nprivate abbrev MitrovicFiveOneBlockPosition {n : ℕ}\n    (T : MitrovicFiveOneCuts n) (a : Fin n) :=\n  {i : Fin n // mitrovicFiveOneSameBlock T a i}\n\nprivate abbrev MitrovicFiveOneInducedBlock {n : ℕ} {α : Type u}\n    (ω : Fin n ≃ α) (T : MitrovicFiveOneCuts n) (a : Fin n) :=\n  {x : α // mitrovicFiveOneSameBlock T a (ω.symm x)}\n\n/-- Restrict the listing to a consecutive block and its induced subposet. -/\nprivate def mitrovicFiveOneBlockListing {n : ℕ} {α : Type u}\n    (ω : Fin n ≃ α) (T : MitrovicFiveOneCuts n) (a : Fin n) :\n    MitrovicFiveOneBlockPosition T a ≃ MitrovicFiveOneInducedBlock ω T a where\n  toFun i := ⟨ω i.val, by simpa only [Equiv.symm_apply_apply] using i.property⟩\n  invFun x := ⟨ω.symm x.val, x.property⟩\n  left_inv i := Subtype.ext (ω.symm_apply_apply i.val)\n  right_inv x := Subtype.ext (ω.apply_symm_apply x.val)\n\n/-- Every consecutive induced block is listed in a linear extension. -/\nprivate def mitrovicFiveOneCompatible {n : ℕ} {α : Type u}\n    (r : α → α → Prop) (ω : Fin n ≃ α) (T : MitrovicFiveOneCuts n) : Prop :=\n  ∀ (a : Fin n) (i j : MitrovicFiveOneBlockPosition T a), i.val < j.val →\n    ¬ r (mitrovicFiveOneBlockListing ω T a j).val (mitrovicFiveOneBlockListing ω T a i).val\n\nprivate noncomputable def mitrovicFiveOneCompatibleCuts {n : ℕ} {α : Type u}\n    (r : α → α → Prop) (ω : Fin n ≃ α) : Finset (MitrovicFiveOneCuts n) :=\n  @Finset.filter _ (mitrovicFiveOneCompatible r ω) (Classical.decPred _) Finset.univ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Write $\\operatorname{Comp}(P,\\omega)$ for the family of all compatible border sets, using the paper's identification of compositions with their internal border sets. A member $T$ of this family is inclusion-minimal if no proper subset of $T$ belongs to the family. A listing is reversing, written $\\omega\\in\\operatorname{Rev}(P)$, if every border in $B$ belongs to at least one such minimal member.",
+      "id": "reversing-listing",
+      "lean_fragment": "private def mitrovicFiveOneMinimal {n : ℕ}\n    (F : Finset (MitrovicFiveOneCuts n)) (T : MitrovicFiveOneCuts n) : Prop :=\n  T ∈ F ∧ ∀ U : MitrovicFiveOneCuts n, U ⊆ T → U ∈ F → T ⊆ U\n\n/-- Every internal cut occurs in some inclusion-minimal compatible cut set. -/\nprivate def mitrovicFiveOneReversing {n : ℕ}\n    (F : Finset (MitrovicFiveOneCuts n)) : Prop :=\n  ∀ c : Fin (n - 1), ∃ T : MitrovicFiveOneCuts n, mitrovicFiveOneMinimal F T ∧ c ∈ T",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For a finite poset $P$ and a listing $\\omega$, define the Euler character of the family of compatible border sets by\n$$\\chi_{\\operatorname{Comp}(P,\\omega)}=\\sum_{T\\in\\operatorname{Comp}(P,\\omega)}(-1)^{|B|-|T|}.$$\nHere $B$ is the set of all internal border positions, so $|B|=n-1$ whenever $P$ has $n\\ge 1$ elements.",
+      "id": "euler-character",
+      "lean_fragment": "private def mitrovicFiveOneSignedSum {n : ℕ}\n    (F : Finset (MitrovicFiveOneCuts n)) : ℤ :=\n  ∑ T ∈ F, (-1 : ℤ) ^ (n - 1 - T.card)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Conjecture 5.1 asserts that for every finite poset $P$ and every reversing listing $\\omega\\in\\operatorname{Rev}(P)$,\n$$\\chi_{\\operatorname{Comp}(P,\\omega)}\\ne 0.$$\nDoes this universal assertion hold?",
+      "id": "conjecture-5-1",
+      "lean_fragment": "/-- The full universal claim of Conjecture 5.1. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (r : Fin n → Fin n → Prop) [IsPartialOrder (Fin n) r],\n    mitrovicFiveOneReversing (mitrovicFiveOneCompatibleCuts r (Equiv.refl (Fin n))) →\n      mitrovicFiveOneSignedSum (mitrovicFiveOneCompatibleCuts r (Equiv.refl (Fin n))) ≠ 0",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-f1b6f91b59901ba7569105378c7ecf17a1c2ac6b",
+  "reading": {
+    "en": {
+      "contribution": "The Lean target formalizes the universal implication for every finite poset and listing. Trureturing’s counterexample lists five elements in increasing label order, with the odd and even labels forming two separate descending chains. The minimal compatible sets cover all four borders and the Euler character is zero.",
+      "credit": "Stefan Mitrović posed Conjecture 5.1 in Linear function of a poset (arXiv:2504.20975v1, §5, p. 23). Trureturing supplied the formal refutation in MitrovicConjectureFiveOneRefutation.result at commit f756fd7a6fd9869b09ad875b9114a42b6a8d663d.",
+      "motivation": "Mitrović shows that a nonzero Euler character forces a listing to be reversing. Conjecture 5.1 asks whether covering all internal borders by minimal compatible sets also guarantees a nonzero Euler character.",
+      "statement": "For a finite poset $P$ and a listing $\\omega$, define the Euler character of the family of compatible border sets by\n$$\\chi_{\\operatorname{Comp}(P,\\omega)}=\\sum_{T\\in\\operatorname{Comp}(P,\\omega)}(-1)^{|B|-|T|}.$$\nHere $B$ is the set of all internal border positions, so $|B|=n-1$ whenever $P$ has $n\\ge 1$ elements.\n\nConjecture 5.1 asserts that for every finite poset $P$ and every reversing listing $\\omega\\in\\operatorname{Rev}(P)$,\n$$\\chi_{\\operatorname{Comp}(P,\\omega)}\\ne 0.$$\nDoes this universal assertion hold?",
+      "title": "Mitrović’s Conjecture 5.1 on the Euler character of reversing listings"
+    },
+    "zh": {
+      "contribution": "Lean 目标将这一蕴含写成对所有有限偏序集及其列举的全称命题。Trureturing 的反例按编号递增列举五个元素，奇数编号和偶数编号各自构成一条下降链，两条链之间没有可比关系。极小相容集合覆盖全部四个内部切分位置，而欧拉特征标为零。",
+      "credit": "Stefan Mitrović 在《偏序集的线性函数》（arXiv:2504.20975v1，第 5 节第 23 页）中提出猜想 5.1。Trureturing 在提交 f756fd7a6fd9869b09ad875b9114a42b6a8d663d 的定理 MitrovicConjectureFiveOneRefutation.result 中给出形式化否证。",
+      "motivation": "Mitrović 证明，欧拉特征标非零的列举一定是反转列举。猜想 5.1 追问，若极小相容切分位置集合覆盖了所有内部切分位置，欧拉特征标是否一定非零。",
+      "statement": "对有限偏序集 $P$ 及其列举 $\\omega$，定义相容切分位置集合族的欧拉特征标为\n$$\\chi_{\\operatorname{Comp}(P,\\omega)}=\\sum_{T\\in\\operatorname{Comp}(P,\\omega)}(-1)^{|B|-|T|}.$$\n这里 $B$ 是所有内部切分位置的集合，故当 $P$ 含有 $n\\ge 1$ 个元素时，$|B|=n-1$。\n\n猜想 5.1 断言，对任意有限偏序集 $P$ 及任意反转列举 $\\omega\\in\\operatorname{Rev}(P)$，均有\n$$\\chi_{\\operatorname{Comp}(P,\\omega)}\\ne 0.$$\n这一全称断言是否成立？",
+      "title": "Mitrović 关于反转列举欧拉特征标的猜想 5.1"
+    }
+  },
+  "repository": "lean4human/L4H-20261217-233600-31AE-ReversingListingsHaveNonzeroEulerCharacter",
+  "review_scope": {
+    "boundary_cases": "For n=0 the manuscript explicitly uses the empty listing and empty cut set. For n=1 there is one listing and again just the empty cut set. In both cases compatibility and coverage hold and the Euler value is 1. At larger n, the complete cut set always gives compatible singleton blocks.",
+    "correspondence": {
+      "conclusion": "The integer sum over compatible cut sets with exponents |B|−|T| is nonzero.",
+      "correspondence": "Transport the order along the listing, sending paper position i to Lean index i−1. This sends border b to the cut following Lean position b−1. It preserves blocks and inversions, hence compatibility, inclusion-minimality and coverage. The bijection preserves the cardinalities and the integer contribution of each term.",
+      "definitions": "Sections 2, 3 and 3.1 supply bijective listings, the composition–border bijection, linear extensions of induced blocks, complete pluckings, and the signed sum by depth. Section 3.1 specifies that reversing means every border occurs in a minimal member of the compatible family.",
+      "hypotheses": "All finite posets and all their reversing listings, expressed by an arbitrary partial order on Fin n and the identity listing after transport.",
+      "reviewer": "site-review-9pCLGBT_rOYQZPgMH3Zp66Vhscwe173Hy8Hq7dKTFc4",
+      "scope": "The displayed implication is the entire claim labeled Conjecture 5.1. Section 5 poses the characterization of zero-Euler reversing pairs conditionally as a separate question and states a separate Conjecture 5.3 about automorphisms.",
+      "source_statement": "Stefan Mitrović, Linear function of a poset, arXiv:2504.20975v1, §5 p. 23, Conjecture 5.1. Every reversing listing of a finite poset has nonzero Euler character for its compatible family."
+    },
+    "dependencies": "Primary source arXiv:2504.20975v1, §§2, 3, 3.1 and 5, cross-checked from the v1 PDF against the canonical text. Target.lean uses six Mathlib imports and defines its statement locally. The pinned Trureturing result is a prior-solution reference. Its own claim has the same definitions and implication on inspection. Official CI supplies kernel verification.",
+    "domains": "The source concerns finite posets with bijective listings. The target uses all n:ℕ and all partial orders on Fin n. Internal cuts range over Fin (n−1), families are finite, and the Euler sum lies in ℤ.",
+    "nonvacuity": "An identity listing of a descending two-element chain is reversing and has Euler character 1. The pinned five-element parity-chain example is also reversing and yields 0, with three compatible two-cut sets, four three-cut sets and one four-cut set.",
+    "preparer": "site-publication-f1b6f91b59901ba7569105378c7ecf17a1c2ac6b",
+    "reviewer": "site-review-9pCLGBT_rOYQZPgMH3Zp66Vhscwe173Hy8Hq7dKTFc4",
+    "source_sha256": "95c8ee890ea01eea28835bbbd4222337beee54f156407c72c6b9c9575c296ef4",
+    "target_digest": "43513737dde6c0d1b8b21ef5950c13eef9983d4a2f90f047faa6917c75c43324"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Stefan Mitrović"
+    ],
+    "locator": "arXiv:2504.20975v1, Section 5, Conjecture 5.1, p. 23",
+    "path": "README.md",
+    "prior_credit": "Stefan Mitrović posed Conjecture 5.1 in the cited preprint. Trureturing supplied a formal refutation using the increasing listing of a five-element poset consisting of two disjoint descending chains on the odd and even labels. The three inclusion-minimal compatible border sets cover all four borders, while the Euler character vanishes. The refutation resolves the universal assertion of Conjecture 5.1.",
+    "revision": "f1b6f91b59901ba7569105378c7ecf17a1c2ac6b",
+    "sha256": "95c8ee890ea01eea28835bbbd4222337beee54f156407c72c6b9c9575c296ef4"
+  },
+  "source_digest": "95c8ee890ea01eea28835bbbd4222337beee54f156407c72c6b9c9575c296ef4",
+  "sources": {
+    "README.md": {
+      "sha256": "95c8ee890ea01eea28835bbbd4222337beee54f156407c72c6b9c9575c296ef4"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.Fintype.Powerset\nimport Mathlib.Data.Fintype.Basic\nimport Mathlib.Data.Finset.Order\nimport Mathlib.Algebra.BigOperators.Group.Finset.Basic\nimport Mathlib.Algebra.Ring.Int.Defs\nimport Mathlib.Order.Defs.Unbundled\n\n/-! Stefan Mitrović, Linear function of a poset, arXiv:2504.20975v1,\nSection 5, Conjecture 5.1. The partial order is transported along the listing.\nA cut is indexed by the zero-based position it follows. The definitions below\nretain the block compatibility of the pinned Trureturing statement. -/\n\nuniverse u\n\nprivate abbrev MitrovicFiveOneCuts (n : ℕ) := Finset (Fin (n - 1))\n\nprivate def mitrovicFiveOneSameBlock {n : ℕ}\n    (T : MitrovicFiveOneCuts n) (i j : Fin n) : Prop :=\n  ∀ c ∈ T, (i.val ≤ c.val ↔ j.val ≤ c.val)\n\nprivate abbrev MitrovicFiveOneBlockPosition {n : ℕ}\n    (T : MitrovicFiveOneCuts n) (a : Fin n) :=\n  {i : Fin n // mitrovicFiveOneSameBlock T a i}\n\nprivate abbrev MitrovicFiveOneInducedBlock {n : ℕ} {α : Type u}\n    (ω : Fin n ≃ α) (T : MitrovicFiveOneCuts n) (a : Fin n) :=\n  {x : α // mitrovicFiveOneSameBlock T a (ω.symm x)}\n\n/-- Restrict the listing to a consecutive block and its induced subposet. -/\nprivate def mitrovicFiveOneBlockListing {n : ℕ} {α : Type u}\n    (ω : Fin n ≃ α) (T : MitrovicFiveOneCuts n) (a : Fin n) :\n    MitrovicFiveOneBlockPosition T a ≃ MitrovicFiveOneInducedBlock ω T a where\n  toFun i := ⟨ω i.val, by simpa only [Equiv.symm_apply_apply] using i.property⟩\n  invFun x := ⟨ω.symm x.val, x.property⟩\n  left_inv i := Subtype.ext (ω.symm_apply_apply i.val)\n  right_inv x := Subtype.ext (ω.apply_symm_apply x.val)\n\n/-- Every consecutive induced block is listed in a linear extension. -/\nprivate def mitrovicFiveOneCompatible {n : ℕ} {α : Type u}\n    (r : α → α → Prop) (ω : Fin n ≃ α) (T : MitrovicFiveOneCuts n) : Prop :=\n  ∀ (a : Fin n) (i j : MitrovicFiveOneBlockPosition T a), i.val < j.val →\n    ¬ r (mitrovicFiveOneBlockListing ω T a j).val (mitrovicFiveOneBlockListing ω T a i).val\n\nprivate noncomputable def mitrovicFiveOneCompatibleCuts {n : ℕ} {α : Type u}\n    (r : α → α → Prop) (ω : Fin n ≃ α) : Finset (MitrovicFiveOneCuts n) :=\n  @Finset.filter _ (mitrovicFiveOneCompatible r ω) (Classical.decPred _) Finset.univ\n\nprivate def mitrovicFiveOneMinimal {n : ℕ}\n    (F : Finset (MitrovicFiveOneCuts n)) (T : MitrovicFiveOneCuts n) : Prop :=\n  T ∈ F ∧ ∀ U : MitrovicFiveOneCuts n, U ⊆ T → U ∈ F → T ⊆ U\n\n/-- Every internal cut occurs in some inclusion-minimal compatible cut set. -/\nprivate def mitrovicFiveOneReversing {n : ℕ}\n    (F : Finset (MitrovicFiveOneCuts n)) : Prop :=\n  ∀ c : Fin (n - 1), ∃ T : MitrovicFiveOneCuts n, mitrovicFiveOneMinimal F T ∧ c ∈ T\n\nprivate def mitrovicFiveOneSignedSum {n : ℕ}\n    (F : Finset (MitrovicFiveOneCuts n)) : ℤ :=\n  ∑ T ∈ F, (-1 : ℤ) ^ (n - 1 - T.card)\n\n/-- The full universal claim of Conjecture 5.1. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n : ℕ) (r : Fin n → Fin n → Prop) [IsPartialOrder (Fin n) r],\n    mitrovicFiveOneReversing (mitrovicFiveOneCompatibleCuts r (Equiv.refl (Fin n))) →\n      mitrovicFiveOneSignedSum (mitrovicFiveOneCompatibleCuts r (Equiv.refl (Fin n))) ≠ 0\n",
+    "state": "preparing",
+    "target_digest": "43513737dde6c0d1b8b21ef5950c13eef9983d4a2f90f047faa6917c75c43324"
+  },
+  "target_id": "proposition"
+}

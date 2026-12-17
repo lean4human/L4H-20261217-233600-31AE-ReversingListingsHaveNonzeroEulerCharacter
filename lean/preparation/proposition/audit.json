@@ -1,0 +1,73 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Fin 0 carries the empty order and listing. Fin 1 carries the singleton order and listing. Both are allowed by the binder.",
+      "clause": "finite-poset-and-listing",
+      "conclusion": "The normalized domain covers the same poset–listing pairs up to relabeling, preserving the compatible sets, reversing condition and Euler value.",
+      "definitions": "A paper listing is a bijection [n] → P. Relabeling by this bijection places every entry at its own index and preserves order comparison.",
+      "dependencies": "Paper §2 pp. 2 and 5 defines listings and finite posets. Target.lean lines 61–65 and Upstream.lean lines 99–103 use the same transport.",
+      "hypotheses": "IsPartialOrder supplies reflexivity, antisymmetry and transitivity. The finite type comes from Fin n. The listing can be any bijection.",
+      "nonvacuity": "The identity listing of a descending two-element chain supplies a reversing instance. The five-element parity-chain instance also belongs to the domain.",
+      "quantifiers": "The size n and the order on Fin n are universally quantified. Every pair (P, ω) gives one such order by r i j ↔ ω(i+1) ≤P ω(j+1), using zero-based Lean indices. Conversely a relation on Fin n with IsPartialOrder gives a finite poset with its identity listing.",
+      "scope_and_credit": "The universal domain is that of Mitrović’s Conjecture 5.1, with Lean’s transport along the listing.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The full cut set is always compatible, as its blocks have at most one entry. At n=0 and n=1, the empty cut set is the only choice and passes the pair condition.",
+      "clause": "compatible-border-sets",
+      "conclusion": "The Lean filter selects exactly the border sets of compatible compositions under the paper’s bijection. Refining a compatible cut set preserves compatibility.",
+      "definitions": "Paper border b maps to c = b−1. For i<j, matching sides of every cut is equivalent to the absence of a cut i≤c<j. The block equivalence restricts the listing to the induced subposet. Compatibility forbids r (ω j) (ω i) within a block.",
+      "dependencies": "Paper §2 gives the composition–border bijection and the linear extension criterion. Paper §3.1 applies them to consecutive induced blocks. Target.lean lines 15–46 mirrors Upstream.lean lines 27–65 and 86–88. Upstream.lean lines 67–84 prove the equivalent inversion-interval test.",
+      "hypotheses": "A cut is an internal position. A block is a consecutive interval in the listing. The order on the block is inherited from the ambient finite poset.",
+      "nonvacuity": "For the descending two-element chain the empty cut set fails and the sole internal cut passes. For a linear extension every cut set passes.",
+      "quantifiers": "For each order and listing, filter all finite subsets of the internal cuts. For each cut set, check every block representative and every ordered pair of positions strictly increasing within that block.",
+      "scope_and_credit": "The target encodes Mitrović’s Comp(P,ω), the collection arising from an actual poset and listing.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "There are zero borders at n=0 and n=1, so coverage holds. For n≥2 a linear extension has only the empty minimal cut set and fails coverage.",
+      "clause": "reversing-listing",
+      "conclusion": "The hypothesis is exactly ω∈Rev(P), the complete plucking condition of §3.1.",
+      "definitions": "Mutual inclusion forces U=T. This expresses inclusion-minimality and makes reversing equivalent to the union of all inclusion-minimal compatible sets being the full border set B.",
+      "dependencies": "Paper §3.1 pp. 8–9 defines completeness and Rev(P). Target.lean lines 48–55 and Upstream.lean lines 90–94 use the same universal–existential condition.",
+      "hypotheses": "The condition is evaluated on the compatible family. Its members are subsets of B, so covering every border is equivalent to union equal to B.",
+      "nonvacuity": "A descending chain has B as its sole compatible set and passes coverage. The parity-chain listing passes using three distinct minimal sets.",
+      "quantifiers": "For each internal cut c there exists a compatible set T containing c. For every compatible U⊆T, minimality also requires T⊆U. The witness T may depend on c.",
+      "scope_and_credit": "Mitrović defines reversing by minimal border coverage. The definition in §2 for the operation of reading a listing backwards is distinct.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n=0 and n=1, |B|=0 and the only term is (−1)^0=1. At n≥2, if every cut set passes, the sum is (1−1)^(n−1)=0.",
+      "clause": "euler-character",
+      "conclusion": "The signed sum equals χ of the compatible family. The full cut set contributes +1 and each one-border deficit contributes −1.",
+      "definitions": "In the inclusion-ordered family with maximum B, the depth of T is |B|−|T|, since every superset of T contained in B is present. Thus the paper’s sign is (−1) raised to that depth. Lean uses the same natural exponent in an integer sum.",
+      "dependencies": "Paper §3 p. 7 gives the alternating sum by depth. Paper §3.1 p. 8 applies it by border-set cardinality. Target.lean lines 57–59 and Upstream.lean lines 96–97 have the same expression.",
+      "hypotheses": "T is a subset of the internal cuts, so T.card≤|B| and the exponent has the intended value. The paper works in characteristic zero, where the integer sum has the same zero test.",
+      "nonvacuity": "The descending two-element chain gives +1. For the parity chains, compatible sets of sizes 2, 3 and 4 occur with multiplicities 3, 4 and 1 and signs +, − and +, yielding 0.",
+      "quantifiers": "The sum has one term per compatible cut set T, whether minimal or larger.",
+      "scope_and_credit": "The Euler character is the one in Mitrović’s conjecture. The compatible sets are counted once each via a finite set.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The extension at n=0 is true with Euler value 1, as is the n=1 case. Nonreversing listings do not trigger the implication.",
+      "clause": "conjecture-5-1",
+      "conclusion": "The frozen target asserts χComp(P,ω)≠0 in the direction stated in Conjecture 5.1. The pinned Trureturing theorem result derives the negation of the corresponding upstream claim.",
+      "definitions": "The Lean implication specializes the transported order and identity listing to the compatible family, coverage condition and signed sum above.",
+      "dependencies": "The proposition uses the block and cut helpers in Target.lean and its six Mathlib imports. The pinned upstream comparison is claim at lines 99–103 and result at lines 154–157. The independent interval calculation confirms coverage and the zero sum.",
+      "hypotheses": "The order is a partial order and the listing is reversing. There is no bound on n and no restriction on the class of posets.",
+      "nonvacuity": "Upstream’s increasing listing of two descending parity chains on five elements satisfies the antecedent and violates the conclusion. With one-based borders its minimal sets are {1,3}, {2,3} and {2,4}, which cover all four borders. Its Euler character is 3−4+1=0.",
+      "quantifiers": "For every finite poset P and every listing ω, impose the implication from ω∈Rev(P) to nonzero Euler character.",
+      "scope_and_credit": "The paper and the saved original-conjecture reference credit Stefan Mitrović. The pinned source and the saved prior-solution reference credit Trureturing’s formal refutation. The saved English and Simplified Chinese statements display the same two formulas and state the same quantifiers and conclusion.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "522a6223c1d183c626611f1f28803bc060043ee69b0f1789c611a02b94360678",
+  "repository": "lean4human/L4H-20261217-233600-31AE-ReversingListingsHaveNonzeroEulerCharacter",
+  "reviewer_operation": "site-review-9pCLGBT_rOYQZPgMH3Zp66Vhscwe173Hy8Hq7dKTFc4",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Section 5, p. 23 of the independently retrieved arXiv v1 PDF gives one universal implication as Conjecture 5.1. The quantifiers and both sides are present in the frozen statement. Sections 2 and 3.1 determine the domain, block compatibility and minimal-cover hypothesis. The sign formula follows from §3 and the explicit border-set sum in §3.1. Section 2 recognizes the empty poset. The frozen empty-listing convention extends the border construction to it with value 1. The adjacent discussion of which reversing pairs have value zero, Theorem 5.2 and the automorphism Conjecture 5.3 are distinct statements. The saved English text matches the frozen README, and the saved Chinese text states the same claim and uses identical displayed TeX. The saved references distinguish Mitrović’s original conjecture from the pinned Trureturing refutation. Both GitHub files at the frozen topic revision and the pinned upstream Lean source were checked against the local inputs byte for byte.",
+  "source_digest": "95c8ee890ea01eea28835bbbd4222337beee54f156407c72c6b9c9575c296ef4",
+  "target_id": "proposition"
+}
