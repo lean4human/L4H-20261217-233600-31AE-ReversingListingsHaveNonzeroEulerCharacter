@@ -12,18 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "43513737dde6c0d1b8b21ef5950c13eef9983d4a2f90f047faa6917c75c43324",
-      "source": {
-        "revision": "f1b6f91b59901ba7569105378c7ecf17a1c2ac6b",
-        "path": "README.md",
-        "sha256": "95c8ee890ea01eea28835bbbd4222337beee54f156407c72c6b9c9575c296ef4",
-        "authors": [
-          "Stefan Mitrović"
-        ],
-        "locator": "arXiv:2504.20975v1, Section 5, Conjecture 5.1, p. 23",
-        "prior_credit": "Stefan Mitrović posed Conjecture 5.1 in the cited preprint. Trureturing supplied a formal refutation using the increasing listing of a five-element poset consisting of two disjoint descending chains on the odd and even labels. The three inclusion-minimal compatible border sets cover all four borders, while the Euler character vanishes. The refutation resolves the universal assertion of Conjecture 5.1."
-      },
       "reading": {
         "en": {
           "statement": "For a finite poset $P$ and a listing $\\omega$, define the Euler character of the family of compatible border sets by\n$$\\chi_{\\operatorname{Comp}(P,\\omega)}=\\sum_{T\\in\\operatorname{Comp}(P,\\omega)}(-1)^{|B|-|T|}.$$\nHere $B$ is the set of all internal border positions, so $|B|=n-1$ whenever $P$ has $n\\ge 1$ elements.\n\nConjecture 5.1 asserts that for every finite poset $P$ and every reversing listing $\\omega\\in\\operatorname{Rev}(P)$,\n$$\\chi_{\\operatorname{Comp}(P,\\omega)}\\ne 0.$$\nDoes this universal assertion hold?",
@@ -35,7 +23,43 @@
           "title": "Mitrović 关于反转列举欧拉特征标的猜想 5.1",
           "value": "论文证明了欧拉特征标非零必然要求反转列举。该猜想询问这一必要条件是否也是充分条件。将完整的全称蕴含命题形式化，可以核验五元素反例，并为后续刻画问题提供一个具体的障碍实例。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "For n=0 the manuscript explicitly uses the empty listing and empty cut set. For n=1 there is one listing and again just the empty cut set. In both cases compatibility and coverage hold and the Euler value is 1. At larger n, the complete cut set always gives compatible singleton blocks.",
+        "correspondence": {
+          "conclusion": "The integer sum over compatible cut sets with exponents |B|−|T| is nonzero.",
+          "correspondence": "Transport the order along the listing, sending paper position i to Lean index i−1. This sends border b to the cut following Lean position b−1. It preserves blocks and inversions, hence compatibility, inclusion-minimality and coverage. The bijection preserves the cardinalities and the integer contribution of each term.",
+          "definitions": "Sections 2, 3 and 3.1 supply bijective listings, the composition–border bijection, linear extensions of induced blocks, complete pluckings, and the signed sum by depth. Section 3.1 specifies that reversing means every border occurs in a minimal member of the compatible family.",
+          "hypotheses": "All finite posets and all their reversing listings, expressed by an arbitrary partial order on Fin n and the identity listing after transport.",
+          "reviewer": "site-review-9pCLGBT_rOYQZPgMH3Zp66Vhscwe173Hy8Hq7dKTFc4",
+          "scope": "The displayed implication is the entire claim labeled Conjecture 5.1. Section 5 poses the characterization of zero-Euler reversing pairs conditionally as a separate question and states a separate Conjecture 5.3 about automorphisms.",
+          "source_statement": "Stefan Mitrović, Linear function of a poset, arXiv:2504.20975v1, §5 p. 23, Conjecture 5.1. Every reversing listing of a finite poset has nonzero Euler character for its compatible family."
+        },
+        "dependencies": "Primary source arXiv:2504.20975v1, §§2, 3, 3.1 and 5, cross-checked from the v1 PDF against the canonical text. Target.lean uses six Mathlib imports and defines its statement locally. The pinned Trureturing result is a prior-solution reference. Its own claim has the same definitions and implication on inspection. Official CI supplies kernel verification.",
+        "domains": "The source concerns finite posets with bijective listings. The target uses all n:ℕ and all partial orders on Fin n. Internal cuts range over Fin (n−1), families are finite, and the Euler sum lies in ℤ.",
+        "evidence": {
+          "audit_sha256": "a899ac3486cbe74774239c72dec4aa2e390beb1fdfdf1c7f69c68cf46acfed3e",
+          "owner_pull_request": 1,
+          "proposal_sha256": "522a6223c1d183c626611f1f28803bc060043ee69b0f1789c611a02b94360678"
+        },
+        "nonvacuity": "An identity listing of a descending two-element chain is reversing and has Euler character 1. The pinned five-element parity-chain example is also reversing and yields 0, with three compatible two-cut sets, four three-cut sets and one four-cut set.",
+        "preparer": "site-publication-f1b6f91b59901ba7569105378c7ecf17a1c2ac6b",
+        "reviewer": "site-review-9pCLGBT_rOYQZPgMH3Zp66Vhscwe173Hy8Hq7dKTFc4",
+        "source_sha256": "95c8ee890ea01eea28835bbbd4222337beee54f156407c72c6b9c9575c296ef4",
+        "target_digest": "43513737dde6c0d1b8b21ef5950c13eef9983d4a2f90f047faa6917c75c43324"
+      },
+      "source": {
+        "authors": [
+          "Stefan Mitrović"
+        ],
+        "locator": "arXiv:2504.20975v1, Section 5, Conjecture 5.1, p. 23",
+        "path": "README.md",
+        "prior_credit": "Stefan Mitrović posed Conjecture 5.1 in the cited preprint. Trureturing supplied a formal refutation using the increasing listing of a five-element poset consisting of two disjoint descending chains on the odd and even labels. The three inclusion-minimal compatible border sets cover all four borders, while the Euler character vanishes. The refutation resolves the universal assertion of Conjecture 5.1.",
+        "revision": "f1b6f91b59901ba7569105378c7ecf17a1c2ac6b",
+        "sha256": "95c8ee890ea01eea28835bbbd4222337beee54f156407c72c6b9c9575c296ef4"
+      },
+      "state": "ready",
+      "target_digest": "43513737dde6c0d1b8b21ef5950c13eef9983d4a2f90f047faa6917c75c43324"
     }
   }
 }
