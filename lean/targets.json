@@ -9,5 +9,33 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261217-233600-31AE-ReversingListingsHaveNonzeroEulerCharacter",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "43513737dde6c0d1b8b21ef5950c13eef9983d4a2f90f047faa6917c75c43324",
+      "source": {
+        "revision": "f1b6f91b59901ba7569105378c7ecf17a1c2ac6b",
+        "path": "README.md",
+        "sha256": "95c8ee890ea01eea28835bbbd4222337beee54f156407c72c6b9c9575c296ef4",
+        "authors": [
+          "Stefan Mitrović"
+        ],
+        "locator": "arXiv:2504.20975v1, Section 5, Conjecture 5.1, p. 23",
+        "prior_credit": "Stefan Mitrović posed Conjecture 5.1 in the cited preprint. Trureturing supplied a formal refutation using the increasing listing of a five-element poset consisting of two disjoint descending chains on the odd and even labels. The three inclusion-minimal compatible border sets cover all four borders, while the Euler character vanishes. The refutation resolves the universal assertion of Conjecture 5.1."
+      },
+      "reading": {
+        "en": {
+          "statement": "For a finite poset $P$ and a listing $\\omega$, define the Euler character of the family of compatible border sets by\n$$\\chi_{\\operatorname{Comp}(P,\\omega)}=\\sum_{T\\in\\operatorname{Comp}(P,\\omega)}(-1)^{|B|-|T|}.$$\nHere $B$ is the set of all internal border positions, so $|B|=n-1$ whenever $P$ has $n\\ge 1$ elements.\n\nConjecture 5.1 asserts that for every finite poset $P$ and every reversing listing $\\omega\\in\\operatorname{Rev}(P)$,\n$$\\chi_{\\operatorname{Comp}(P,\\omega)}\\ne 0.$$\nDoes this universal assertion hold?",
+          "title": "Mitrović’s Conjecture 5.1 on the Euler character of reversing listings",
+          "value": "The paper shows that a nonzero Euler character requires a reversing listing. The conjecture asks whether this necessary condition is sufficient. Formalizing the exact universal implication makes it possible to verify the five-element counterexample and identifies a concrete obstruction for the subsequent characterization question."
+        },
+        "zh": {
+          "statement": "对有限偏序集 $P$ 及其列举 $\\omega$，定义相容切分位置集合族的欧拉特征标为\n$$\\chi_{\\operatorname{Comp}(P,\\omega)}=\\sum_{T\\in\\operatorname{Comp}(P,\\omega)}(-1)^{|B|-|T|}.$$\n这里 $B$ 是所有内部切分位置的集合，故当 $P$ 含有 $n\\ge 1$ 个元素时，$|B|=n-1$。\n\n猜想 5.1 断言，对任意有限偏序集 $P$ 及任意反转列举 $\\omega\\in\\operatorname{Rev}(P)$，均有\n$$\\chi_{\\operatorname{Comp}(P,\\omega)}\\ne 0.$$\n这一全称断言是否成立？",
+          "title": "Mitrović 关于反转列举欧拉特征标的猜想 5.1",
+          "value": "论文证明了欧拉特征标非零必然要求反转列举。该猜想询问这一必要条件是否也是充分条件。将完整的全称蕴含命题形式化，可以核验五元素反例，并为后续刻画问题提供一个具体的障碍实例。"
+        }
+      }
+    }
+  }
 }
